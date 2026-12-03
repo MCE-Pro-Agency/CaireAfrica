@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Hero3D from '../components/sections/Hero3D'
+import HomeFigures from '../components/sections/HomeFigures'
 import ProjectCarousel from '../components/sections/ProjectCarousel'
 import WhyUs from '../components/sections/WhyUs'
 import BrandBar from '../components/ui/BrandBar'
@@ -19,9 +21,34 @@ const accents = [
 
 // Section « Qui sommes-nous » : texte dans src/data/about.js (partagé avec la page À propos)
 
+const withoutFinalPeriod = (text) => typeof text === 'string' ? text.replace(/\.\s*$/, '') : text
+
 export default function Home() {
   const { t, pick } = useLanguage()
   usePageMeta(t('home.title'), t('home.description'))
+  const [portraitPage, setPortraitPage] = useState(0)
+  const [portraitPaused, setPortraitPaused] = useState(false)
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 1023px)')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer
+    const sync = () => {
+      window.clearInterval(timer)
+      if (mobile.matches && !reduced.matches && !portraitPaused) {
+        timer = window.setInterval(() => setPortraitPage(p => (p + 1) % 4), 4000)
+      }
+    }
+    sync()
+    mobile.addEventListener('change', sync)
+    reduced.addEventListener('change', sync)
+    return () => {
+      window.clearInterval(timer)
+      mobile.removeEventListener('change', sync)
+      reduced.removeEventListener('change', sync)
+    }
+  }, [portraitPaused])
+  const portraitRows = [[0, 133], [133, 247], [247, 358], [358, 467], [467, 571], [571, 672], [672, 765], [765, 851], [851, 941]]
+  const portraitCols = [[790, 966], [966, 1120], [1120, 1274], [1274, 1457], [1457, 1644]]
 
   return (
     <>
@@ -31,7 +58,7 @@ export default function Home() {
       {/* 2. Promesse */}
       <section className="section">
         <div className="container-x max-w-4xl text-center">
-          <p className="lead">{t('home.introLead')}</p>
+          <p className="lead">{withoutFinalPeriod(t('home.introLead'))}</p>
           <p className="body-text mt-6">{t('home.introText')}</p>
           <Link to="/expertises" className="btn-ghost mt-10">
             {t('home.introCta')}
@@ -39,49 +66,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Qui sommes-nous : la photo qui-sommes-nous.png en arrière-plan, texte à gauche */}
+      {/* 3. Qui sommes-nous : texte à gauche, mosaïque à droite */}
       <section
         id="a-propos"
-        className="relative scroll-mt-[72px] overflow-hidden border-t border-ivory/10 md:flex md:min-h-[56.3vw] md:items-center"
+        className="relative scroll-mt-[72px] w-full overflow-hidden bg-[#383838] lg:grid lg:items-stretch lg:min-h-[calc(100svh-72px)] lg:grid-cols-[minmax(0,47.25fr)_minmax(0,52.75fr)]"
       >
-        {/* Mobile : la photo au-dessus du texte */}
-        <img
-          src="/images/qui-sommes-nous.png"
-          alt={t('home.aboutImageAlt')}
-          loading="lazy"
-          className="aspect-[4/3] w-full object-cover object-right md:hidden"
-        />
-        {/* Ordinateur : la photo en arrière-plan de toute la section, calée à droite */}
-        <img
-          src="/images/qui-sommes-nous.png"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className="absolute inset-0 hidden h-full w-full object-cover object-right md:block"
-        />
-
-        {/* Texte à gauche */}
-        <div className="relative w-full px-6 py-14 md:px-[4vw] md:py-[4vw] xl:px-[6vw]">
-          <div className="max-w-xl md:max-w-[35vw] xl:max-w-[31vw]">
-            <h2 className="text-4xl leading-[1.1] md:text-[3.2vw]">
+        {/* Texte à gauche, sans superposition sur les portraits */}
+        <div className="relative z-10 flex min-w-0 flex-col justify-center bg-gradient-to-b from-[#383838] via-[#606060] to-[#a5a5a5] lg:bg-gradient-to-r px-6 py-14 sm:px-10 lg:px-[3.2vw] lg:py-8 xl:py-10">
+          <div className="w-full max-w-none">
+            <h2 className="text-[clamp(2.25rem,3vw,4rem)] leading-[1.08]">
               {pick(about.titleStart)}
               <br />
-              <span className="text-brand-yellow">{pick(about.titleEnd)}</span>
+              <span className="text-brand-yellow">{withoutFinalPeriod(pick(about.titleEnd))}</span>
             </h2>
             <BrandBar className="mt-6" />
 
-            <p className="mt-6 text-xs uppercase tracking-[0.2em] text-ivory/70">
+            <p className="mt-6 text-[clamp(0.7rem,0.85vw,0.9rem)] uppercase tracking-[0.2em] text-ivory/70">
               <span className="font-bold text-ivory">CAIREAFRICA</span> · {pick({ fr: 'Groupe CAIREPRO · Dakar', en: 'CAIREPRO Group · Dakar' })}
             </p>
 
-            <div className="mt-8 space-y-7">
+            <div className="mt-6 space-y-5 xl:space-y-6">
               {about.blocks.map((block) => (
-                <div key={block.color} className="flex gap-5">
+                <div key={block.color} className="flex gap-3 xl:gap-5">
                   <span aria-hidden="true" className={`mt-1 h-10 w-1 shrink-0 ${block.color}`} />
                   <div>
-                    <h3 className="text-xl font-bold leading-snug text-ivory xl:text-2xl">{pick(block.title)}</h3>
+                    <h3 className="text-[clamp(1.2rem,1.35vw,1.6rem)] font-bold leading-snug text-ivory">{withoutFinalPeriod(pick(block.title))}</h3>
                     {block.text.map((para, k) => (
-                      <p key={k} className="mt-2 text-[15px] leading-relaxed text-ivory/90 xl:text-base">
+                      <p key={k} className="mt-2 text-[clamp(0.95rem,0.95vw,1.1rem)] leading-relaxed text-ivory/95">
                         {pick(para)}
                       </p>
                     ))}
@@ -90,7 +101,7 @@ export default function Home() {
               ))}
             </div>
 
-            <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link to="/a-propos" className="btn-ghost">
                 {t('home.aboutLink')}
               </Link>
@@ -100,20 +111,75 @@ export default function Home() {
             </div>
           </div>
         </div>
+        {/* Mosaïque : 45 cases de mêmes dimensions, avec cadrage individuel. */}
+        <div className="relative hidden min-w-0 bg-[#dedede] lg:block lg:min-h-[56.52vw]">
+          <svg
+            viewBox="0 0 850 945"
+            width="850"
+            height="945"
+            className="block h-auto w-full lg:absolute lg:inset-0 lg:h-full lg:w-full"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={t('home.aboutImageAlt')}
+          >
+            {[[0, 133], [133, 247], [247, 358], [358, 467], [467, 571], [571, 672], [672, 765], [765, 851], [851, 941]].map(([top, bottom], row) => (
+              [[790, 966], [966, 1120], [1120, 1274], [1274, 1457], [1457, 1644]].map(([left, right], col) => (
+                <svg key={`${row}-${col}`} x={col * 170} y={row * 105} width="170" height="105"
+                  viewBox={`${left} ${top} ${right - left} ${bottom - top}`}
+                  preserveAspectRatio="none" overflow="hidden">
+                  <image href="/images/qui-sommes-nous.png" x="0" y="0" width="1672" height="941" />
+                </svg>
+              ))
+            ))}
+            {[170, 340, 510, 680].map((x) => (
+              <line key={x} x1={x} x2={x} y1="0" y2="945" stroke="#858585" strokeWidth="1.5" />
+            ))}
+            {Array.from({ length: 8 }, (_, row) => (
+              <line key={row} x1="0" x2="850" y1={(row + 1) * 105} y2={(row + 1) * 105}
+                stroke={['#CD1719', '#FAB40E', '#3A9437'][row % 3]} strokeWidth="3" />
+            ))}
+          </svg>
+          {/* Transition douce : même gris que le bord du texte, puis transparence. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden lg:block" style={{ width: '9%', background: 'linear-gradient(to right, #a5a5a5 0%, rgba(165,165,165,0.70) 25%, rgba(165,165,165,0.18) 75%, transparent 100%)' }} />
+        </div>
+        {/* Mobile : quatre groupes de douze portraits, défilement automatique. */}
+        <div className="relative min-w-0 bg-[#dedede] lg:hidden">
+          <div className="relative overflow-hidden">
+            <div className="flex motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-in-out" style={{ transform: `translateX(-${portraitPage * 100}%)` }}>
+              {Array.from({ length: 4 }, (_, page) => (
+                <div key={page} className="w-full shrink-0" aria-hidden={page !== portraitPage}>
+                  <svg viewBox="0 0 510 460" className="block h-auto w-full" role="img" aria-label={pick({ fr: `Portraits ${(page === 3 ? 33 : page * 12) + 1} à ${(page === 3 ? 33 : page * 12) + 12}`, en: `Portraits ${(page === 3 ? 33 : page * 12) + 1} to ${(page === 3 ? 33 : page * 12) + 12}` })}>
+                    {Array.from({ length: 12 }, (_, index) => {
+                      const source = (page === 3 ? 33 : page * 12) + index
+                      const [top, bottom] = portraitRows[Math.floor(source / 5)]
+                      const [left, right] = portraitCols[source % 5]
+                      return <svg key={index} x={(index % 3) * 170} y={Math.floor(index / 3) * 115} width="170" height="115" viewBox={`${left} ${top} ${right - left} ${bottom - top}`} preserveAspectRatio="xMidYMid meet" overflow="hidden">
+                        <defs><clipPath id={`mobile-portrait-${page}-${source}`}><rect x={left} y={top} width={right - left} height={bottom - top} /></clipPath></defs>
+                        <image href="/images/qui-sommes-nous.png" x="0" y="0" width="1672" height="941" clipPath={`url(#mobile-portrait-${page}-${source})`} />
+                      </svg>
+                    })}
+                    {[170, 340].map(x => <line key={x} x1={x} x2={x} y1="0" y2="460" stroke="#858585" strokeWidth="1.5" />)}
+                    {[115, 230, 345, 459].map((y, row) => <line key={y} x1="0" x2="510" y1={y} y2={y} stroke={['#CD1719', '#FAB40E', '#3A9437'][row % 3]} strokeWidth="3" />)}
+                  </svg>
+                </div>
+              ))}
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#a5a5a5] to-transparent" />
+          </div>
+          <div className="flex items-center justify-center gap-3 bg-[#383838] px-3 py-3 text-ivory">
+            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-ivory/40 text-xl" onClick={() => { setPortraitPaused(true); setPortraitPage(p => (p + 3) % 4) }} aria-label={pick({ fr: 'Portraits précédents', en: 'Previous portraits' })}>‹</button>
+            {Array.from({ length: 4 }, (_, i) => <button key={i} type="button" className="grid h-8 w-5 place-items-center" aria-label={pick({ fr: `Groupe ${i + 1}`, en: `Group ${i + 1}` })} aria-current={portraitPage === i ? 'true' : undefined} onClick={() => { setPortraitPaused(true); setPortraitPage(i) }}><span className={`h-2 w-2 rounded-full ${portraitPage === i ? 'bg-brand-yellow' : 'bg-ivory/40'}`} /></button>)}
+            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-ivory/40 text-xl" onClick={() => { setPortraitPaused(true); setPortraitPage(p => (p + 1) % 4) }} aria-label={pick({ fr: 'Portraits suivants', en: 'Next portraits' })}>›</button>
+            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-ivory/40" onClick={() => setPortraitPaused(p => !p)} aria-label={portraitPaused ? pick({ fr: 'Reprendre le défilement', en: 'Resume slideshow' }) : pick({ fr: 'Mettre en pause', en: 'Pause slideshow' })}>{portraitPaused ? '▶' : 'Ⅱ'}</button>
+          </div>
+        </div>
       </section>
 
       {/* 4. Chiffres clés */}
       <section className="section bg-forest">
         <div className="container-x">
-          <p className="lead mt-5 max-w-3xl">{t('home.figuresLead')}</p>
-          <dl className="mt-12 grid grid-cols-2 gap-px border border-ivory/15 bg-ivory/15 lg:grid-cols-4">
-            {t('home.figures').map((figure) => (
-              <div key={figure.label} className="flex flex-col-reverse bg-forest px-4 py-10 text-center">
-                <dt className="eyebrow mt-3">{figure.label}</dt>
-                <dd className="text-4xl font-bold text-brand-yellow md:text-6xl">{figure.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="lead mt-5 max-w-3xl break-words whitespace-normal">{withoutFinalPeriod(t('home.figuresLead'))}</p>
+          <HomeFigures />
           <p className="mt-6 text-sm text-ivory/60">{t('home.figuresNote')}</p>
         </div>
       </section>

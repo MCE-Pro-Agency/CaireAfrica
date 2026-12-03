@@ -147,10 +147,3 @@ export const history = [
   },
 ]
 
-// ---------- Conseil d'administration CAIREPRO (cairepro.it/fr/equipe) ----------
-export const board = [
-  { name: 'Antonio Armaroli', role: fr('Président', 'Chairman'), discipline: fr('Architecte', 'Architect'), photo: '/images/equipe/antonio-armaroli.jpg' },
-  { name: 'Giulio Zanni', role: fr('Vice-président', 'Vice-Chairman'), discipline: fr('Architecte · Appels d’offres', 'Architect · Tenders'), photo: '/images/cairepro/giulio-zanni.jpg' },
-  { name: 'Gabriele Zambelli', role: fr('Administrateur', 'Board member'), discipline: fr('Géomètre', 'Surveyor'), photo: '/images/cairepro/gabriele-zambelli.jpg' },
-  { name: 'Luca Zanni', role: fr('Administrateur', 'Board member'), discipline: fr('Ingénieur électricité', 'Electrical systems designer'), photo: '/images/cairepro/luca-zanni.jpg' },
-]

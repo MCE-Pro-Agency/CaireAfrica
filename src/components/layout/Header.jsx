@@ -63,13 +63,12 @@ export default function Header() {
         scrolled || open ? 'shadow-md' : ''
       }`}
     >
-      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-6 px-6 md:px-10">
+      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 xl:gap-5 xl:px-8">
         <Link to="/" aria-label={t('nav.homeAria')} className="flex shrink-0 items-center gap-3 whitespace-nowrap">
-          <Logo variant="mark" className="h-9 w-auto" />
-          <span className="text-base font-medium tracking-[0.18em] text-ink">CAIREAFRICA</span>
+          <Logo variant="original" className="h-auto w-[120px] max-w-full object-contain sm:w-[160px] 2xl:w-[205px]" alt="CAIREAFRICA" />
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-7" aria-label="Navigation principale">
+        <nav className="hidden min-w-0 items-center justify-center gap-4 xl:flex 2xl:gap-7" aria-label="Navigation principale">
           {navigation.map((item) => (
             <Link key={item.key} to={item.to} onClick={onNavClick(item.to)} className={linkClass(isActive(item.to))} aria-current={isActive(item.to) ? 'page' : undefined}>
               {t(`nav.${item.key}`)}
@@ -77,7 +76,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={toggle}
@@ -86,12 +85,12 @@ export default function Header() {
           >
             {lang === 'fr' ? 'EN' : 'FR'}
           </button>
-          <Link to="/contact" className="btn-solid hidden whitespace-nowrap xl:inline-flex">
+          <Link to="/contact" className="btn-solid hidden whitespace-nowrap !px-4 xl:inline-flex">
             {t('cta.contact')}
           </Link>
           <button
             type="button"
-            className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
+            className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 xl:hidden"
             aria-label={open ? t('nav.close') : t('nav.open')}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -105,7 +104,7 @@ export default function Header() {
 
       {open && (
         <nav
-          className="h-[calc(100vh-72px)] overflow-y-auto border-t border-ink/10 bg-yellow-light lg:hidden"
+          className="h-[calc(100vh-72px)] overflow-y-auto border-t border-ink/10 bg-yellow-light xl:hidden"
           aria-label="Navigation mobile"
         >
           <div className="container-x flex flex-col gap-6 py-10">

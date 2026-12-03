@@ -9,7 +9,7 @@ import BrandBar from '../ui/BrandBar'
 
 const copy = {
   eyebrow: { fr: 'L’équipe', en: 'The team' },
-  title: { fr: 'Les visages de ', en: 'The faces' },
+  title: { fr: 'Les visages de', en: 'The faces' },
   titleAccent: { fr: ' CAIREAFRICA.', en: ' CAIREAFRICA.' },
   text: {
     fr: 'Architectes, ingénieurs et chefs de projet entre Dakar et l’Italie : une équipe pluridisciplinaire, un seul interlocuteur.',
@@ -27,11 +27,13 @@ function Intro({ pick }) {
   return (
     <div className="flex flex-col justify-between lg:pr-6">
       <div>
-        <h2 className="mt-5 text-4xl leading-[1.05] md:text-5xl">
-          {pick(copy.title)}
-          <br />
-          <em className="text-brand-red">{pick(copy.titleAccent)}</em>
-        </h2>
+       <h2 className="mt-5 text-3xl leading-[1.05] md:text-4xl">
+  <span className="whitespace-nowrap">
+    {pick({ fr: 'Les visages de', en: 'The faces of' })}
+  </span>
+  <br />
+  <em className="text-brand-red">CAIREAFRICA</em>
+</h2>
         <BrandBar className="mt-7" />
         <p className="body-text mt-7 max-w-md">{pick(copy.text)}</p>
       </div>

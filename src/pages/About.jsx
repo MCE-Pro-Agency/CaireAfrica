@@ -3,13 +3,13 @@ import HistorySnake from '../components/sections/HistorySnake'
 import TeamSection from '../components/sections/TeamSection'
 import BrandBar from '../components/ui/BrandBar'
 import Logo from '../components/ui/Logo'
-import { about, board } from '../data/about'
+import { about } from '../data/about'
 import { site } from '../data/site'
 import usePageMeta from '../hooks/usePageMeta'
 import { useLanguage } from '../i18n/LanguageContext'
 
 // Page /a-propos : CAIREAFRICA et sa maison mère CAIREPRO.
-// Textes : src/data/about.js (Qui sommes-nous, histoire, conseil d'administration).
+// Textes : src/data/about.js (Qui sommes-nous, histoire).
 
 const fr = (fr, en) => ({ fr, en })
 const T = {
@@ -50,14 +50,8 @@ const T = {
   ourProjects: fr('Nos projets', 'Our projects'),
   historyEyebrow: fr('Histoire', 'History'),
   historyTitle: fr('Près de 80 ans', 'Nearly 80 years'),
+  
   historyTitle2: fr('de projets, de lieux et de personnes.', 'of projects, places and people.'),
-  boardEyebrow: fr('Gouvernance CAIREPRO', 'CAIREPRO governance'),
-  boardTitle: fr('Le conseil d’administration', 'The board of directors'),
-  boardText: fr(
-    '16 associés et un réseau de plus de 50 professionnels, actifs en Italie et à l’international, organisés en une structure pluridisciplinaire.',
-    '16 partners and a network of more than 50 professionals working in Italy and abroad, organised in a multidisciplinary structure.',
-  ),
-  boardLink: fr('Toute l’équipe CAIREPRO', 'The whole CAIREPRO team'),
   ctaTitle: fr('Donnons vie à vos ambitions architecturales.', 'Bringing your architectural ambitions to life.'),
   ctaText: fr('De la conception à la réalisation, bénéficiez d’une expertise internationale et d’un accompagnement de proximité.', 'From concept to completion, benefit from international expertise and dedicated local support.'),
   ctaBtn: fr('Nous contacter', 'Contact us'),
@@ -86,7 +80,7 @@ export default function About() {
           {/* Deux photos superposées */}
           <div className="relative mx-auto aspect-[1.1] w-full max-w-[560px] animate-fadeUp">
             <img
-              src="/images/details/chantier-visite-1.jpg"
+              src="/images/about/photo-a.jpg"
               alt=""
               className="absolute left-0 top-0 h-[70%] w-[78%] -rotate-2 rounded-2xl object-cover shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)] ring-1 ring-ivory/10"
             />
@@ -150,7 +144,7 @@ export default function About() {
               <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-green/10" />
               <div className="relative">
                 <p className="text-[10px] uppercase tracking-[0.25em] text-brand-green">{pick(T.cairepro.label)}</p>
-                <p className="font-display text-3xl font-extrabold">CAIREPRO</p>
+                <Logo variant="parentOriginal" className="mt-3 h-12 w-auto max-w-full object-contain object-left" alt="CAIREPRO" />
                 <p className="mt-1 text-sm text-ink/55">Cooperativa Architetti e Ingegneri Progettazione · Reggio Emilia</p>
               </div>
               <ul className="relative mt-8 space-y-3">
@@ -170,12 +164,9 @@ export default function About() {
             {/* CAIREAFRICA */}
             <article className="relative overflow-hidden rounded-3xl bg-ink p-8 text-ivory md:p-10">
               <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-yellow/10" />
-              <div className="relative flex items-center gap-4">
-                <Logo variant="mark" className="h-12 w-auto" />
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.25em] text-brand-yellow">{pick(T.caireafrica.label)}</p>
-                  <p className="font-display text-3xl font-extrabold">CAIREAFRICA</p>
-                </div>
+              <div className="relative">
+                <p className="text-[10px] uppercase tracking-[0.25em] text-brand-yellow">{pick(T.caireafrica.label)}</p>
+                <Logo variant="originalLight" className="mt-3 h-12 w-auto max-w-full object-contain object-left" alt="CAIREAFRICA" />
               </div>
               <ul className="relative mt-8 space-y-3">
                 {T.caireafrica.facts.map((f) => (
@@ -202,39 +193,13 @@ export default function About() {
       {/* ---------- Histoire ---------- */}
       <section className="section bg-forest">
         <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10">
-          <h2 className="section-title">
+          <h2 className="mx-auto max-w-5xl text-center font-display text-3xl font-extrabold leading-tight md:text-4xl xl:text-[2.6rem]">
             {pick(T.historyTitle)} <em className="font-semibold text-[#D9B36C]">{pick(T.historyTitle2)}</em>
           </h2>
 
-          <div className="mt-16">
+          <div className="mt-12 md:mt-16">
             <HistorySnake />
           </div>
-        </div>
-      </section>
-
-      {/* ---------- Conseil d'administration CAIREPRO ---------- */}
-      <section className="section theme-light">
-        <div className="container-x max-w-7xl">
-          <div className="text-center">
-            <h2 className="section-title">{pick(T.boardTitle)}</h2>
-            <p className="body-text mx-auto mt-4 max-w-xl">{pick(T.boardText)}</p>
-            <a href="https://www.cairepro.it/fr/equipe/" target="_blank" rel="noopener noreferrer" className="link-line mt-6 inline-block">
-              {pick(T.boardLink)} ↗
-            </a>
-          </div>
-          <ul className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
-            {board.map((p, i) => (
-              <li key={p.name} className="group">
-                <div className="relative overflow-hidden rounded-2xl bg-[#ececea]">
-                  <img src={p.photo} alt={p.name} loading="lazy" width="500" height="600" className="aspect-[5/6] w-full object-cover grayscale transition duration-700 group-hover:scale-[1.04]" />
-                  <span className={`absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 ${['bg-brand-red', 'bg-brand-yellow', 'bg-brand-green'][i % 3]}`} />
-                </div>
-                <p className="mt-4 text-[10px] uppercase tracking-[0.25em] text-brand-red">{pick(p.role)}</p>
-                <p className="mt-1 font-serif text-2xl leading-tight">{p.name}</p>
-                <p className="mt-1 text-sm text-ink/55">{pick(p.discipline)}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 

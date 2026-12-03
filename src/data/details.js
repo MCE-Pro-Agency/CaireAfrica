@@ -6,13 +6,13 @@ const fr = (fr, en) => ({ fr, en })
 
 export const details = [
   {
-    image: '/images/details/chantier-visite-1.jpg',
+    image: '/images/details/photo-b.jpg',
     tag: fr('Chantier', 'Site'),
     title: fr('Visite de chantier à Dakar', 'Site visit in Dakar'),
     caption: fr('Lecture des plans sur place, avec le client et les entreprises.', 'Reading the drawings on site with the client and contractors.'),
   },
   {
-    image: '/images/details/chantier-visite-3.jpg',
+    image: '/images/details/photo-c.jpg',
     tag: fr('Direction des travaux', 'Site supervision'),
     title: fr('Chaque choix se vérifie sur place', 'Every choice is checked on site'),
     caption: fr('Plans en main, l’équipe valide l’exécution pièce par pièce.', 'Drawings in hand, the team checks the works room by room.'),
@@ -25,7 +25,8 @@ export const details = [
     caption: fr('L’équipe CAIREAFRICA consulte les plans d’exécution.', 'The CAIREAFRICA team reviews the construction drawings.'),
   },
   {
-    image: '/images/details/chantier-visite-2.jpg',
+    image: '/images/details/photo-d.jpg',
+    portrait: true,
     tag: fr('Coordination', 'Coordination'),
     title: fr('Un dialogue constant avec le client', 'Constant dialogue with the client'),
     caption: fr('Maître d’ouvrage, entreprises et CAIREAFRICA autour des mêmes plans.', 'Client, contractors and CAIREAFRICA around the same drawings.'),
@@ -43,8 +44,7 @@ export const details = [
     caption: fr('Au siège CAIREPRO, en Italie, avec notre client.', 'At CAIREPRO head office in Italy, with our client.'),
   },
   {
-    image: '/images/details/visite-realites-reggio-emilia-2.jpg',
-    portrait: true,
+    image: '/images/details/photo-e.jpg',
     tag: fr('Italie', 'Italy'),
     title: fr('Revue de projet au siège CAIREPRO', 'Design review at CAIREPRO head office'),
     caption: fr('Échanges autour des planches à Reggio Emilia.', 'Discussing the boards in Reggio Emilia.'),

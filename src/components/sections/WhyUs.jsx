@@ -105,6 +105,7 @@ const RIGHT_REASONS = [
 // Composant : argument sans carte
 function ReasonItem({ reason, side, pick }) {
   const isLeft = side === 'left'
+  const hasMicroLogo = ['78+', 'ISO', '+50'].includes(reason.value)
 
   const accent = isLeft
     ? 'text-brand-red'
@@ -125,7 +126,7 @@ function ReasonItem({ reason, side, pick }) {
       "
     >
       {/* Icône, chiffre clé et unité */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className={`relative flex flex-wrap items-center gap-x-4 gap-y-2 ${hasMicroLogo ? 'pr-10' : ''}`}>
 
         <svg
           viewBox="0 0 24 24"
@@ -171,6 +172,14 @@ function ReasonItem({ reason, side, pick }) {
               : pick(reason.unit)}
           </span>
         </div>
+        {hasMicroLogo && (
+          <img
+            src={isLeft ? '/images/brand/cairepro-symbole-rouge.png' : '/images/brand/cairepro-symbole-vert.png'}
+            alt="CAIREPRO"
+            loading="lazy"
+            className="absolute right-0 top-0 h-8 w-8 object-contain"
+          />
+        )}
       </div>
 
       {/* Titre */}

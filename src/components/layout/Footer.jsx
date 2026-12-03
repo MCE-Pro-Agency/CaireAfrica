@@ -37,11 +37,7 @@ export default function Footer() {
           <div>
             {/* Logo complet en version texte noir, lisible sur fond clair */}
             <Link to="/" aria-label="CAIREAFRICA — Architecture Ingénierie" className="inline-flex items-center gap-3">
-              <Logo variant="mark" className="h-12 w-auto" />
-              <span className="flex flex-col leading-none text-ink">
-                <span className="text-xl font-bold tracking-[0.12em]">CAIREAFRICA</span>
-                <span className="mt-1.5 text-[10px] tracking-[0.25em]">ARCHITECTURE INGÉNIERIE</span>
-              </span>
+              <Logo variant="original" className="h-auto w-[205px] max-w-full object-contain" alt="CAIREAFRICA" />
             </Link>
             <p className="mt-5 max-w-xs text-sm text-ink/60">{t('footer.baseline')}</p>
           </div>

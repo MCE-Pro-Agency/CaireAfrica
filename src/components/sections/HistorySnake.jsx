@@ -1,14 +1,12 @@
+import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react'
 import { history } from '../../data/about'
 import { useLanguage } from '../../i18n/LanguageContext'
+import Logo from '../ui/Logo'
 
 // Frise chronologique « serpentin » (ordinateur) : 4 dates par ligne, la ligne
 // fait demi-tour en bout de rangée. Mobile / tablette : liste verticale compacte.
 
 const PER_ROW = 4
-const TOP = 235 // hauteur de la zone de texte au-dessus de la ligne (px)
-const LINE = 10 // épaisseur de la ligne
-const ROW = TOP * 2 + LINE // hauteur d'une rangée
-const R = ROW / 2 // rayon des virages
 
 // Une couleur par date, dans l'ordre du serpentin
 const COLORS = ['#CD1719', '#E04A1B', '#F07A12', '#FAB40E', '#D9B36C', '#B9A24A', '#8FA33F', '#5E9E3B', '#3A9437', '#2F8A6B', '#2B7A8C']
@@ -36,15 +34,117 @@ function Icon({ i, className = 'h-5 w-5' }) {
   )
 }
 
+function Year({ h, pick, color, className, centered = false }) {
+  const year = pick(h.year)
+  const mark = year === '1947' ? 'parentMark' : year === '2018' ? 'africaMark' : null
+  const label = <p className={className} style={{ color }}>{year}</p>
+  if (!mark) return label
+  return (
+    <div className={`flex items-center gap-1.5 ${centered ? 'justify-center' : ''}`}>
+      <Logo variant={mark} className="h-6 w-auto shrink-0 object-contain" />
+      {label}
+    </div>
+  )
+}
+
 function Entry({ h, i, pick, align }) {
   const c = COLORS[i % COLORS.length]
   return (
-    <div className={`flex h-full flex-col px-3 text-center ${align === 'bottom' ? 'justify-end pb-6' : 'justify-start pt-6'}`}>
-      <p className="font-display text-3xl font-extrabold leading-none" style={{ color: c }}>
-        {pick(h.year)}
-      </p>
+    <div className={`flex h-full min-w-0 flex-col px-2 text-center ${align === 'bottom' ? 'justify-end pb-2' : 'justify-start pt-2'}`}>
+      <Year h={h} pick={pick} color={c} className="font-display text-3xl font-extrabold leading-none" centered />
       <h3 className="mt-2 text-[15px] font-medium leading-snug text-ivory">{pick(h.title)}</h3>
-      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ivory/65">{pick(h.text)}</p>
+      <p className="mt-2 text-[13px] leading-[1.5] text-ivory/75">{pick(h.text)}</p>
+    </div>
+  )
+}
+
+function DesktopSnake({ rows, pick }) {
+  const rootRef = useRef(null)
+  const [geometry, setGeometry] = useState(null)
+  const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const measure = () => {
+      const rect = root.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const points = Array.from(root.querySelectorAll('[data-snake-point]')).map((node) => {
+        const box = node.getBoundingClientRect()
+        return { x: box.left + box.width / 2 - rect.left, y: box.top + box.height / 2 - rect.top }
+      })
+      setGeometry({ width: rect.width, height: rect.height, points })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(root)
+    root.querySelectorAll('[data-snake-row]').forEach((row) => observer.observe(row))
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [rows.length, pick])
+
+  const segments = geometry ? geometry.points.slice(0, -1).map((a, i) => {
+    const b = geometry.points[i + 1]
+    let d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`
+    if (Math.abs(a.y - b.y) > 1) {
+      const right = i % (PER_ROW * 2) === PER_ROW - 1
+      const direction = right ? 1 : -1
+      const outer = right ? geometry.width - 9 : 9
+      const ovalRadiusY = (b.y - a.y) / 2
+      // Use the full available side space, approaching a semicircle rather than a narrow ellipse.
+      const ovalRadiusX = Math.max(1, Math.min(ovalRadiusY, Math.abs(a.x - outer) - 4, Math.abs(b.x - outer) - 4))
+      const near = outer - direction * ovalRadiusX
+      const sweep = right ? 1 : 0
+      d = `M ${a.x} ${a.y} H ${near} A ${ovalRadiusX} ${ovalRadiusY} 0 0 ${sweep} ${near} ${b.y} H ${b.x}`
+    }
+    return { a, b, d, i }
+  }) : []
+
+  return (
+    <div ref={rootRef} className="relative mx-auto hidden w-full max-w-[1240px] px-[76px] lg:block">
+      {geometry && (
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
+          <defs>
+            {segments.map(({ a, b, i }) => (
+              <linearGradient key={i} id={`${gradientId}-${i}`} gradientUnits="userSpaceOnUse" x1={a.x} y1={a.y} x2={b.x} y2={b.y}>
+                <stop offset="0%" stopColor={COLORS[i % COLORS.length]} />
+                <stop offset="100%" stopColor={COLORS[(i + 1) % COLORS.length]} />
+              </linearGradient>
+            ))}
+          </defs>
+          {segments.map(({ d, i }) => (
+            <path key={i} d={d} fill="none" stroke={`url(#${gradientId}-${i})`} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+        </svg>
+      )}
+      <div className="relative flex flex-col gap-3">
+        {rows.map((row, r) => {
+          const reverse = r % 2 === 1
+          return (
+            <div key={r} data-snake-row className="grid grid-cols-4 grid-rows-[auto_56px_auto] gap-x-3">
+              {row.map((h, k) => {
+                const i = r * PER_ROW + k
+                const col = reverse ? PER_ROW - 1 - k : k
+                const up = col % 2 === 0
+                const c = COLORS[i % COLORS.length]
+                return (
+                  <Fragment key={i}>
+                    <div className="relative min-w-0" style={{ gridColumn: col + 1, gridRow: up ? 1 : 3 }}>
+                      <Entry h={h} i={i} pick={pick} align={up ? 'bottom' : 'top'} />
+                    </div>
+                    <span data-snake-point className={`relative z-10 grid place-self-center place-items-center rounded-full bg-forest ${h.highlight ? 'h-14 w-14 ring-4 ring-brand-yellow/40' : 'h-11 w-11'}`} style={{ gridColumn: col + 1, gridRow: 2, border: `3px solid ${c}`, color: c }}>
+                      <Icon i={i} className={h.highlight ? 'h-6 w-6' : 'h-5 w-5'} />
+                    </span>
+                  </Fragment>
+                )
+              })}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -56,81 +156,7 @@ export default function HistorySnake() {
 
   return (
     <>
-      {/* ---------- Ordinateur : serpentin ---------- */}
-      <div className="relative hidden lg:block" style={{ paddingInline: R }}>
-        {rows.map((row, r) => {
-          const reverse = r % 2 === 1
-          const first = r * PER_ROW
-          const last = first + row.length - 1
-          const from = COLORS[first % COLORS.length]
-          const to = COLORS[Math.min(first + PER_ROW, history.length - 1) % COLORS.length]
-          const lastRow = r === rows.length - 1
-          // la dernière rangée s'arrête au dernier point
-          const span = lastRow ? `${((row.length - 0.5) / PER_ROW) * 100}%` : '100%'
-          return (
-            <div key={r} className="relative" style={{ height: ROW }}>
-              {/* ligne de la rangée */}
-              <div
-                className="absolute rounded-full"
-                style={{
-                  top: TOP,
-                  height: LINE,
-                  width: span,
-                  [reverse ? 'right' : 'left']: r === 0 ? `${(0.5 / PER_ROW) * 100}%` : 0,
-                  ...(r === 0 ? { width: `calc(100% - ${(0.5 / PER_ROW) * 100}%)` } : {}),
-                  background: `linear-gradient(${reverse ? 270 : 90}deg, ${from}, ${to})`,
-                }}
-              />
-              {/* virage vers la rangée suivante */}
-              {!lastRow && (
-                <div
-                  className="absolute"
-                  style={{
-                    top: TOP,
-                    height: ROW + LINE,
-                    width: R,
-                    [reverse ? 'right' : 'left']: '100%',
-                    ...(reverse ? { right: '100%', left: 'auto' } : {}),
-                    border: `${LINE}px solid ${to}`,
-                    [reverse ? 'borderRight' : 'borderLeft']: 'none',
-                    borderRadius: reverse ? `${R}px 0 0 ${R}px` : `0 ${R}px ${R}px 0`,
-                  }}
-                />
-              )}
-              {/* étapes */}
-              <ol className={`relative grid h-full grid-cols-4 ${reverse ? '[direction:rtl]' : ''}`}>
-                {row.map((h, k) => {
-                  const i = first + k
-                  // colonne affichée (de gauche à droite) : texte au-dessus pour les colonnes paires,
-                  // en dessous pour les impaires — les textes de deux rangées voisines ne se superposent pas
-                  const col = reverse ? PER_ROW - 1 - k : k
-                  const up = col % 2 === 0
-                  const c = COLORS[i % COLORS.length]
-                  return (
-                    <li key={i} className="relative [direction:ltr]">
-                      <div className="absolute inset-x-0 top-0" style={{ height: TOP }}>
-                        {up && <Entry h={h} i={i} pick={pick} align="bottom" />}
-                      </div>
-                      {/* point sur la ligne */}
-                      <span
-                        className={`absolute left-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-forest ${
-                          h.highlight ? 'h-14 w-14 ring-4 ring-brand-yellow/40' : 'h-11 w-11'
-                        }`}
-                        style={{ top: TOP + LINE / 2, border: `3px solid ${c}`, color: c }}
-                      >
-                        <Icon i={i} className={h.highlight ? 'h-6 w-6' : 'h-5 w-5'} />
-                      </span>
-                      <div className="absolute inset-x-0 bottom-0" style={{ height: TOP }}>
-                        {!up && <Entry h={h} i={i} pick={pick} align="top" />}
-                      </div>
-                    </li>
-                  )
-                })}
-              </ol>
-            </div>
-          )
-        })}
-      </div>
+      <DesktopSnake rows={rows} pick={pick} />
 
       {/* ---------- Mobile / tablette : liste verticale ---------- */}
       <ol className="relative lg:hidden">
@@ -143,9 +169,7 @@ export default function HistorySnake() {
                 <Icon i={i} className="h-4 w-4" />
               </span>
               <div className={`pt-1 ${h.highlight ? 'rounded-xl bg-ink/50 p-3 ring-1 ring-brand-yellow/50' : ''}`}>
-                <p className="font-display text-2xl font-extrabold leading-none" style={{ color: c }}>
-                  {pick(h.year)}
-                </p>
+                <Year h={h} pick={pick} color={c} className="font-display text-2xl font-extrabold leading-none" />
                 <h3 className="mt-1.5 text-[15px] font-medium text-ivory">{pick(h.title)}</h3>
                 <p className="mt-1 text-[13px] leading-relaxed text-ivory/65">{pick(h.text)}</p>
               </div>
